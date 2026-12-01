@@ -15,6 +15,34 @@ const clamp = (n: number): Level => Math.min(5, Math.max(1, Math.round(n))) as L
 export const fmtMinutes = (m: number): string =>
   m >= 60 ? `${Math.floor(m / 60)}小时${m % 60 ? `${Math.round(m % 60)}分` : ''}` : `${Math.round(m)}分钟`;
 
+export const fmtMoney = (n: number): string =>
+  `¥${(Math.round(n * 100) / 100).toLocaleString('zh-CN', { maximumFractionDigits: 2 })}`;
+
+/**
+ * 首页列表行用的一句事实摘要（v0.4.4，所有者反馈）：没手记的日子若已有汇入事实，
+ * 显示这句摘要而不是冷冰冰的「无记录」。只陈述事实、不打分、不编造；没有任何事实返回 null。
+ * 顺序固定：睡眠 → 运动 → 餐食 → 工作 → 学习 → 阅读 → 文化 → 收入 → 支出 → 资产，最多取前 4 项。
+ * 注：步数不在交换协议里（生息未导出），所以摘要里没有步数。
+ */
+export function factSummary(auto: AutoDay | undefined): string | null {
+  if (!auto) return null;
+  const f = auto.facts;
+  const r = auto.refs;
+  const parts: string[] = [];
+  if (f.sleepMinutes) parts.push(`睡了 ${fmtMinutes(f.sleepMinutes)}`);
+  if (r.exerciseMinutes) parts.push(`运动 ${fmtMinutes(r.exerciseMinutes)}`);
+  if (r.mealCount) parts.push(`记了 ${r.mealCount} 餐`);
+  if (f.workMinutes) parts.push(`工作 ${fmtMinutes(f.workMinutes)}`);
+  if (f.studyMinutes) parts.push(`学习 ${fmtMinutes(f.studyMinutes)}`);
+  if (r.readingMinutes) parts.push(`阅读 ${fmtMinutes(r.readingMinutes)}`);
+  if (r.cultureFinished) parts.push('完成了一部作品');
+  else if (r.cultureSessions) parts.push(`文化活动 ${r.cultureSessions} 次`);
+  if (r.incomeAmount) parts.push(`收入 ${fmtMoney(r.incomeAmount)}`);
+  if (f.spendAmount) parts.push(`支出 ${fmtMoney(f.spendAmount)}`);
+  if (r.assetSnapshotCny) parts.push(`资产 ${fmtMoney(r.assetSnapshotCny)}`);
+  return parts.length ? parts.slice(0, 4).join(' · ') : null;
+}
+
 /** 试行锚点：睡眠时长（分钟）→ 分 */
 export const SLEEP_BANDS: [number, Level][] = [[480, 5], [420, 4], [360, 3], [300, 2], [0, 1]];
 /** 试行锚点：学习/阅读时长（分钟）→ 分 */

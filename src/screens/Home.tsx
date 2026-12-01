@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../lib/db';
 import { DIM_KEYS, DIM_LABEL, type DimKey, type LifeEvent, type Person } from '../lib/types';
 import { buildSeries, mergeAutoPoints, type DayBar, type Period, type PeriodBar } from '../lib/kline';
-import { computeAutoScores, fmtMinutes } from '../lib/autoscore';
+import { computeAutoScores, factSummary, fmtMinutes } from '../lib/autoscore';
 import { deleteEvent, saveEvent } from '../lib/repo';
 import { activeMentionQuery, parseMentions } from '../lib/people';
 import { addDays, monthStart, prettyDay, todayKey, weekStart } from '../lib/time';
@@ -261,16 +261,18 @@ export default function Home({ goRecord, openSettings }: { goRecord: (date: stri
           const day = (days ?? []).find((d) => d.date === b.date);
           const evs = eventsOn(b.date);
           const isSel = selected === b.date;
+          // v0.4.4：当前维度没分的日子，若已有汇入事实，列表行显示一句事实摘要，不再一律「无记录」
+          const summary = b.kind === 'empty' ? factSummary((autoDays ?? []).find((a) => a.date === b.date)) : null;
           // 完全没记录的日子用安静的瘦行（无卡片底），列表不被空卡片淹没；有内容的仍是卡片
           const quiet = !day && b.kind === 'empty' && evs.length === 0 && !isSel;
           return (
-            <button key={b.date} className={quiet ? 'w-full text-left text-sm px-2 py-1.5 opacity-55' : 'card !py-3 text-sm w-full text-left'} style={isSel ? { borderColor: '#007aff' } : undefined} onClick={() => setSelected(isSel ? null : b.date)} data-testid="day-row" data-date={b.date}>
+            <button key={b.date} className={quiet ? `w-full text-left text-sm px-2 py-1.5 ${summary ? 'opacity-80' : 'opacity-55'}` : 'card !py-3 text-sm w-full text-left'} style={isSel ? { borderColor: '#007aff' } : undefined} onClick={() => setSelected(isSel ? null : b.date)} data-testid="day-row" data-date={b.date}>
               <div className="flex justify-between gap-3">
                 <span className={`${quiet ? '' : 'font-medium'} shrink-0`}>{b.date.slice(5)}</span>
                 <span className="muted text-right">
                   {b.kind === 'candle' ? `开 ${b.ohlc.open} · 高 ${b.ohlc.high} · 低 ${b.ohlc.low} · 收 ${b.ohlc.close}` :
                     b.kind === 'point' && 'auto' in b && b.auto ? <span className="text-amber-600 dark:text-amber-400">自动分 {b.value} · {b.auto.basis}</span> :
-                    b.kind === 'point' ? `点位 ${b.value}${'invalid' in b && b.invalid ? '（四值约束不成立）' : ''}` : day ? '该维无记录' : '无记录'}
+                    b.kind === 'point' ? `点位 ${b.value}${'invalid' in b && b.invalid ? '（四值约束不成立）' : ''}` : summary ?? (day ? '该维无记录' : '无记录')}
                 </span>
               </div>
               {day?.story && <p className="mt-0.5 line-clamp-1">{day.story}</p>}

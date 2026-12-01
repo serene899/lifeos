@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseExchange } from '../../src/lib/exchange';
-import { computeAutoScores, scoreFinance, scoreHealth } from '../../src/lib/autoscore';
+import { computeAutoScores, factSummary, scoreFinance, scoreHealth } from '../../src/lib/autoscore';
 import { dayBar, mergeAutoPoints } from '../../src/lib/kline';
 import { emptyDay, type AutoDay } from '../../src/lib/types';
 
@@ -119,5 +119,27 @@ describe('mergeAutoPoints：手动优先', () => {
     expect(merged[0]).toMatchObject({ kind: 'point', value: 4 });
     expect(merged[1]).toMatchObject({ kind: 'point', value: 2 });
     expect((merged[1] as { auto?: unknown }).auto).toBeUndefined();
+  });
+});
+
+describe('事实摘要 factSummary（v0.4.4：列表行代替「无记录」）', () => {
+  const A = (facts: AutoDay['facts'], refs: AutoDay['refs']): AutoDay =>
+    ({ date: '2026-01-01', facts, refs, sources: [], updatedAt: '2026-01-01T00:00:00Z' });
+
+  it('没有汇入或没有任何事实 → null（列表继续显示「无记录」）', () => {
+    expect(factSummary(undefined)).toBeNull();
+    expect(factSummary(A({}, {}))).toBeNull();
+  });
+  it('只有不出分的事实也有摘要（运动/餐食/单次资产快照/只有支出）', () => {
+    expect(factSummary(A({}, { exerciseMinutes: 40, mealCount: 2 }))).toBe('运动 40分钟 · 记了 2 餐');
+    expect(factSummary(A({}, { assetSnapshotCny: 12000 }))).toBe('资产 ¥12,000');
+    expect(factSummary(A({ spendAmount: 50 }, {}))).toBe('支出 ¥50');
+  });
+  it('顺序固定且最多 4 项：睡眠在最前', () => {
+    expect(factSummary(A({ sleepMinutes: 450, spendAmount: 50 }, { assetSnapshotCny: 12000, exerciseMinutes: 30, mealCount: 1, readingMinutes: 20 })))
+      .toBe('睡了 7小时30分 · 运动 30分钟 · 记了 1 餐 · 阅读 20分钟');
+  });
+  it('金额格式：整数千分位、小数保留两位内', () => {
+    expect(factSummary(A({ spendAmount: 50.5 }, { incomeAmount: 8000 }))).toBe('收入 ¥8,000 · 支出 ¥50.5');
   });
 });

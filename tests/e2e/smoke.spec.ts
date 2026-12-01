@@ -109,6 +109,36 @@ test('收数据（设置页）：导入生息交换文件 → 日K自动分 + �
   await page.getByTestId('period-seg').getByRole('button', { name: '周K' }).click();
   await expect(page.getByTestId('kline-list')).toContainText('含自动分 1 天');
   await expect(page.getByTestId('kline-list')).toContainText('只有一条有效评分 4');
+
+  // v0.4.4：昨天只有运动/餐食事实（不出分），列表行应显示事实摘要、不再是「无记录」
+  const yd = new Date(); yd.setDate(yd.getDate() - 1);
+  const y = `${yd.getFullYear()}-${String(yd.getMonth() + 1).padStart(2, '0')}-${String(yd.getDate()).padStart(2, '0')}`;
+  const exchange2 = {
+    manifest: { format: 'lifeos-exchange', protocolVersion: '0.1.2', sourceApp: 'lifeos.shike', synthetic: false, scoringPolicy: 'facts-never-produce-scores' },
+    records: [
+      {
+        sourceRecordId: 'ex-1', sourceApp: 'lifeos.shike', op: 'write', layer: 'fact',
+        occurredAt: `${y}T08:00:00Z`, tz: 'Asia/Shanghai', sourceUpdatedAt: `${y}T09:00:00Z`,
+        data: { metricKey: 'x-exercise-minutes', value: 40, unit: 'min', attributes: { localDate: y } },
+      },
+      {
+        sourceRecordId: 'meal-1', sourceApp: 'lifeos.shike', op: 'write', layer: 'fact',
+        occurredAt: `${y}T12:00:00Z`, tz: 'Asia/Shanghai', sourceUpdatedAt: `${y}T12:05:00Z`,
+        data: { metricKey: 'x-meal-logged', value: 1, attributes: { localDate: y } },
+      },
+    ],
+  };
+  await page.getByTestId('open-settings').click();
+  await page.getByTestId('exchange-file').setInputFiles({
+    name: 'lifeos-exchange_shike2.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(exchange2)),
+  });
+  await page.getByTestId('exchange-apply').click();
+  await expect(page.getByTestId('data-msg')).toContainText('已收下');
+  await page.getByTestId('back-home').click();
+  const yRow = page.locator(`[data-testid="day-row"][data-date="${y}"]`);
+  await expect(yRow).toContainText('运动 40分钟');
+  await expect(yRow).toContainText('记了 1 餐');
+  await expect(yRow).not.toContainText('无记录');
 });
 
 test('通讯录 + 故事 @ 提及：加人 → 写故事选人 → 人物页看到这一天', async ({ page }) => {
