@@ -27,10 +27,12 @@ export default function App() {
     setOverlay({ type: 'record', date });
   };
   const closeOverlay = () => setOverlay(null);
+  const viewKey = overlay?.type === 'record' ? 'record' : overlay?.type === 'settings' ? 'settings' : tab;
 
   return (
     <div className="min-h-full flex flex-col">
       <main className="flex-1 w-full max-w-[560px] mx-auto px-4 pt-5 pb-6">
+        <div key={viewKey} className="screen-anim">
         {overlay?.type === 'record' ? (
           <Record key={recordDate} date={recordDate} onDateChange={setRecordDate} onBack={closeOverlay} />
         ) : overlay?.type === 'settings' ? (
@@ -40,6 +42,7 @@ export default function App() {
         ) : (
           <People goRecord={goRecord} />
         )}
+        </div>
       </main>
 
       {!overlay && (

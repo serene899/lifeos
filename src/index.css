@@ -4,7 +4,6 @@
 
 :root {
   color-scheme: light dark;
-  -webkit-tap-highlight-color: transparent;
   --c-paper: 242 242 247;
   --c-ink: 28 28 30;
   --c-card: 255 255 255;
@@ -20,10 +19,32 @@
 }
 html, body, #root { height: 100%; }
 html { background: rgb(var(--c-paper)); }
+/* v0.4.6 App 化手感：点按无灰色高亮、无点按延迟/双击缩放、无下拉刷新与橡皮筋回弹 */
+* { -webkit-tap-highlight-color: transparent; }
+html, body { overscroll-behavior: none; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   color: rgb(var(--c-ink));
   background: rgb(var(--c-paper));
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* 输入区域保持可正常编辑与选择 */
+input, textarea, [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+/* 页面切换轻量过渡（淡入 + 微微上移），不引新库 */
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.screen-anim { animation: screen-in 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .screen-anim { animation: none; }
 }
 .card {
   background: rgb(var(--c-card));
