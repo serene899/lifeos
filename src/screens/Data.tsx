@@ -5,6 +5,7 @@ import { APP_VERSION, EXPORT_FORMAT, hasAnyData } from '../lib/types';
 import { allAvatars, allDays, allEvents, allPeople, applyImport, clearAll, clearAutoDays, mergeAutoDays, setMeta } from '../lib/repo';
 import { buildExport, buildMarkdown, exportFileName, previewOf, validateExportFile, type ExportFile, type ImportPreview } from '../lib/exporter';
 import { parseExchange, type ExchangePreview } from '../lib/exchange';
+import { probeDirectRead, probeResultText, type ProbeResult } from '../lib/directReadProbe';
 import { sampleData } from '../lib/sample';
 import { todayKey } from '../lib/time';
 
@@ -34,6 +35,36 @@ export default function Data({ goRecord, onBack }: { goRecord: (date: string) =>
   const [exPending, setExPending] = useState<ExchangePreview | null>(null);
   const [exError, setExError] = useState('');
   const exFileRef = useRef<HTMLInputElement>(null);
+  // 同源直读验证（v0.4.5 实验）：只读探针，只数行数、不看内容、不改数据。
+  const [probeRunning, setProbeRunning] = useState(false);
+  const [probeResults, setProbeResults] = useState<ProbeResult[] | null>(null);
+  const [probeError, setProbeError] = useState('');
+  const [probeCopied, setProbeCopied] = useState(false);
+
+  const onProbe = async () => {
+    setProbeRunning(true);
+    setProbeError('');
+    setProbeResults(null);
+    setProbeCopied(false);
+    try {
+      const { supported, results } = await probeDirectRead();
+      if (!supported) setProbeError('这台设备的浏览器不支持 IndexedDB，无法验证。');
+      setProbeResults(results);
+    } catch (e) {
+      setProbeError(e instanceof Error ? e.message : '验证失败');
+    } finally {
+      setProbeRunning(false);
+    }
+  };
+  const onCopyProbe = async () => {
+    if (!probeResults) return;
+    try {
+      await navigator.clipboard.writeText(probeResultText(probeResults));
+      setProbeCopied(true);
+    } catch {
+      setProbeError('复制失败：长按结果文字手动复制。');
+    }
+  };
 
   const onPickExchange = async (file: File) => {
     setExError('');
@@ -147,6 +178,29 @@ export default function Data({ goRecord, onBack }: { goRecord: (date: string) =>
         <p className="text-sm muted">已汇入 {(autoDays ?? []).length} 天的数据{(autoDays ?? []).length > 0 && (
           <> · <button className="underline" onClick={onClearAuto}>清除汇入数据</button></>
         )}</p>
+      </section>
+
+      <section className="card space-y-2.5" data-testid="direct-read-probe">
+        <h2 className="font-semibold">同源直读验证（实验 · 只读）</h2>
+        <p className="text-sm muted">点一下，数一数钱在哪、生息、阅迹的库能不能从人生K线图直接读到。只数行数、不看内容、不改任何数据。结果决定以后还要不要导文件来同步。</p>
+        <p className="text-sm muted">请从主屏幕打开人生K线图再点验证——在 Safari 标签页里点，测的是另一个存储分区，结果不算。</p>
+        <button className="btn-primary w-full" onClick={onProbe} disabled={probeRunning} data-testid="direct-read-run">{probeRunning ? '验证中…' : '开始验证'}</button>
+        {probeError && <p className="text-sm text-[#ff3b30]" data-testid="direct-read-error">{probeError}</p>}
+        {probeResults && (
+          <div className="rounded-xl bg-black/[0.03] dark:bg-white/[0.06] p-3 text-sm space-y-1.5" data-testid="direct-read-results">
+            {probeResults.map((r) => (
+              <p key={r.key}>
+                {r.status === 'visible'
+                  ? `✅ ${r.label}：能读到，${r.tables.map((t) => (t.exists ? `${t.table} ${t.count ?? '?'}行` : `${t.table} 无此表`)).join('、')}`
+                  : r.status === 'missing'
+                    ? `❌ ${r.label}：看不到（存储隔离）`
+                    : `⚠️ ${r.label}：${r.error ?? '出错'}`}
+              </p>
+            ))}
+            <p className="muted">三家都看不到 = 直读走不通，继续用文件接力；能看到哪家，以后那家就不用再导文件了。</p>
+            <button className="btn-ghost w-full" onClick={onCopyProbe} data-testid="direct-read-copy">{probeCopied ? '已复制，去发给 Atlas' : '复制结果'}</button>
+          </div>
+        )}
       </section>
 
       <section className="card space-y-2.5">
