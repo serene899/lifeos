@@ -60,7 +60,9 @@ input, textarea, [contenteditable="true"] {
 }
 .segbtn {
   flex: 1; padding: 7px 2px; font-size: 13px; line-height: 1.15;
-  border-radius: 9px; color: rgb(var(--c-ink) / 0.6);
+  /* v0.4.7 苹果规范：整条分段控件点击高度补齐 44（segbtn 40 + segbar 上下 padding 4）；未选中文案对比度 0.6→0.7（≈5.6:1） */
+  min-height: 40px; display: flex; align-items: center; justify-content: center;
+  border-radius: 9px; color: rgb(var(--c-ink) / 0.7);
   white-space: nowrap; text-align: center;
 }
 .segbtn-on {
@@ -84,16 +86,19 @@ input, textarea, [contenteditable="true"] {
 }
 .input:focus { border-color: #007aff; }
 textarea.input { min-height: 64px; resize: vertical; }
-.muted { color: rgb(var(--c-ink) / 0.55); }
+/* v0.4.7 苹果规范：弱文字 0.55→0.62，浅色合成 ≈4.6–4.8:1、深色 ≈6.6:1，满足 ≤17px 文本 4.5:1 */
+.muted { color: rgb(var(--c-ink) / 0.62); }
 .chip {
   border-radius: 999px; padding: 6px 12px; font-size: 13px;
   background: rgb(var(--c-ink) / 0.06); white-space: nowrap;
 }
 .chip-on { background: #007aff; color: #fff; }
 .seg {
-  width: 34px; height: 34px; border-radius: 9px; font-size: 14px;
+  /* v0.4.7 苹果规范：视觉 34→38，::after 外扩 3px 使点击热区达 44×44（5 个一排 + 6px 间隔，热区恰好不重叠） */
+  width: 38px; height: 38px; border-radius: 9px; font-size: 14px; position: relative;
   background: rgb(var(--c-ink) / 0.06); color: rgb(var(--c-ink) / 0.7);
 }
+.seg::after { content: ""; position: absolute; inset: -3px; border-radius: 12px; }
 .seg-on { background: #007aff; color: #fff; font-weight: 700; }
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 /* 二级页顶部栏吸顶（v0.4.3，所有者要求）：返回/编辑/保存按钮图层最高，页面滚下去也始终点得到 */
@@ -101,7 +106,8 @@ textarea.input { min-height: 64px; resize: vertical; }
   position: sticky;
   top: env(safe-area-inset-top);
   z-index: 30;
-  background: rgb(var(--c-bg) / 0.88);
+  /* v0.4.7 修复：--c-bg 全项目未定义导致吸顶栏背景失效透明；改用已定义的 --c-paper（功能层毛玻璃，符合玻璃分层） */
+  background: rgb(var(--c-paper) / 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -114,7 +120,7 @@ textarea.input { min-height: 64px; resize: vertical; }
 }
 .grow { padding: 11px 16px; }
 .grow + .grow { border-top: 1px solid rgb(var(--c-ink) / 0.06); }
-.glabel { font-size: 13px; color: rgb(var(--c-ink) / 0.55); }
+.glabel { font-size: 13px; color: rgb(var(--c-ink) / 0.62); }
 .gvalue { font-size: 16px; margin-top: 1px; }
 /* 底部导航的选中滑块（参考生息/阅迹底栏的滑动指示，点按切换时平滑滑过去） */
 .nav-pill {
@@ -127,9 +133,10 @@ textarea.input { min-height: 64px; resize: vertical; }
   width: 100%; background: transparent; outline: none;
   font-size: 16px; color: rgb(var(--c-ink)); padding: 2px 0;
 }
-.input-plain::placeholder { color: rgb(var(--c-ink) / 0.35); }
+.input-plain::placeholder { color: rgb(var(--c-ink) / 0.5); }
 .round-btn {
-  width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0;
+  /* v0.4.7 苹果规范：圆形页头按钮点击区 36→44 */
+  width: 44px; height: 44px; border-radius: 999px; flex-shrink: 0;
   background: rgb(var(--c-ink) / 0.06); color: rgb(var(--c-ink));
   display: flex; align-items: center; justify-content: center; font-size: 17px;
 }
