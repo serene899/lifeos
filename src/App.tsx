@@ -29,7 +29,8 @@ export default function App() {
   const closeOverlay = () => setOverlay(null);
   const viewKey = overlay?.type === 'record' ? 'record' : overlay?.type === 'settings' ? 'settings' : tab;
 
-  // v0.4.9 提出、v0.4.10 重做：左右滑动切换一级页（左滑去人物、右滑回首页）。
+  // v0.4.9 提出、v0.4.10 重做：左右滑动切换一级页。
+  // v0.4.12：按所有者反馈把方向改对——右滑去人物、左滑回首页（v0.4.10 是反的）。
   // v0.4.9 用 React onTouchEnd 在抬手时判定（72px），真机实测滑不动——真手指滑动多被浏览器
   // 当滚动接管、touchend 时机与坐标都不可靠。v0.4.10 改原生监听 + touchmove 中途触发：
   // 横向滑过 48px 且明显横向就立刻切页（不等抬手，像原生 Tab 栏），一次手势只切一次；
@@ -57,7 +58,7 @@ export default function App() {
       const dy = t.clientY - start.y;
       if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
       fired = true;
-      setTab(dx < 0 ? 'people' : 'home');
+      setTab(dx < 0 ? 'home' : 'people');
     };
     const onEnd = () => { start = null; };
     el.addEventListener('touchstart', onStart, { passive: true });

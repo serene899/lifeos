@@ -88,11 +88,10 @@ test('v0.4.9 左右滑动切换首页/人物', async ({ page }) => {
       [fromX, toX],
     );
   };
-  // 左滑 → 人物
-  await swipe(320, 180);
-  await expect(page.getByTestId('add-person')).toBeVisible();
-  // 右滑 → 回首页
+  // v0.4.12：右滑 → 人物，左滑 → 回首页
   await swipe(120, 300);
+  await expect(page.getByTestId('add-person')).toBeVisible();
+  await swipe(320, 180);
   await expect(page.getByTestId('record-today')).toBeVisible();
   // 竖向为主的滑动不切换
   await page.evaluate(() => {
