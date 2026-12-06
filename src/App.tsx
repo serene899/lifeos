@@ -31,7 +31,7 @@ export default function App() {
 
   return (
     <div className="min-h-full flex flex-col">
-      <main className="flex-1 w-full max-w-[560px] mx-auto px-4 pt-5 pb-6">
+      <main className={`flex-1 w-full max-w-[560px] mx-auto px-4 pt-5 ${overlay ? 'pb-6' : 'pb-[104px]'}`}>
         <div key={viewKey} className="screen-anim">
         {overlay?.type === 'record' ? (
           <Record key={recordDate} date={recordDate} onDateChange={setRecordDate} onBack={closeOverlay} />
@@ -46,15 +46,15 @@ export default function App() {
       </main>
 
       {!overlay && (
-        <nav className="sticky bottom-0 safe-bottom border-t border-black/5 dark:border-white/10 bg-[rgb(var(--c-card))]/85 backdrop-blur-xl">
-          <div className="relative max-w-[560px] mx-auto grid grid-cols-2">
+        <nav className="tabbar-glass glass-surface" aria-label="主导航">
+          <div className="relative grid grid-cols-2 py-1">
             <span aria-hidden="true" className="nav-pill" style={{ transform: tab === 'people' ? 'translateX(calc(100% + 8px))' : 'translateX(0)' }} />
             {TABS.map((t) => (
               <button
                 key={t.key}
                 data-testid={`tab-${t.key}`}
                 onClick={() => setTab(t.key)}
-                className={`relative py-2 flex flex-col items-center gap-0.5 text-[11px] ${tab === t.key ? 'text-[#007aff] font-medium' : 'text-[rgb(var(--c-ink))]/50'}`}
+                className={`tabbtn relative flex flex-col items-center justify-center gap-0.5 text-[11px] ${tab === t.key ? 'text-[#007aff] font-medium' : 'text-[rgb(var(--c-ink))]/60'}`}
               >
                 <span className="text-[19px] leading-none">{t.icon}</span>
                 {t.label}

@@ -221,7 +221,7 @@ export default function Home({ goRecord, openSettings }: { goRecord: (date: stri
                 <input className="input" value={evForm.title} onChange={onEvField('title')} placeholder="发生了什么，如：搬家 / 和家人旅行（打 @ 可提人）" data-testid="event-title" />
                 <textarea className="input" value={evForm.note} onChange={onEvField('note')} placeholder="备注（可选，打 @ 可提人）" data-testid="event-note" />
                 {evMention && evMatches.length > 0 && (
-                  <div className="rounded-xl border p-1.5 space-y-0.5" style={{ borderColor: 'rgb(var(--c-ink) / 0.12)', background: 'rgb(var(--c-card))' }} data-testid="event-mention-list">
+                  <div className="glass-pop glass-strong p-1.5 space-y-0.5" data-testid="event-mention-list">
                     {evMatches.map((p) => (
                       <button key={p.id} type="button" className="w-full text-left px-2.5 py-2 rounded-lg active:bg-black/5 dark:active:bg-white/10" data-testid={`event-mention-${p.name}`} onClick={() => insertEvMention(p.name)}>
                         <span className="font-medium">@{p.name}</span>

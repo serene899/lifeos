@@ -8,6 +8,18 @@
   --c-ink: 28 28 30;
   --c-card: 255 255 255;
   --c-seg-on: 255 255 255;
+  /* v0.4.8 Liquid Glass 统一配方（规范 §2）：只用于功能层（导航/吸顶头/分段透镜/弹层），内容卡片与图表区保持实色 */
+  --glass-fill: rgba(255, 255, 255, 0.58);
+  --glass-fill-strong: rgba(255, 255, 255, 0.8); /* 规范基准 0.72，按 §5「拿不准加深填充」加深，保弹层小字对比度 */
+  --glass-blur: blur(24px) saturate(1.6);
+  --glass-blur-strong: blur(32px) saturate(1.7);
+  --glass-rim: rgba(255, 255, 255, 0.65);
+  --glass-top: rgba(255, 255, 255, 0.22);
+  --glass-hi: rgba(255, 255, 255, 0.55);
+  --glass-hi-low: rgba(255, 255, 255, 0.16);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
+  --ease-spring: cubic-bezier(.32, .72, .24, 1);
+  --ease-spring-soft: cubic-bezier(.34, 1.25, .4, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -15,7 +27,29 @@
     --c-ink: 242 242 247;
     --c-card: 28 28 30;
     --c-seg-on: 99 99 102;
+    --glass-fill: rgba(28, 28, 32, 0.58);
+    --glass-fill-strong: rgba(34, 34, 38, 0.8);
+    --glass-rim: rgba(255, 255, 255, 0.28);
+    --glass-top: rgba(255, 255, 255, 0.12);
+    --glass-hi: rgba(255, 255, 255, 0.28);
+    --glass-hi-low: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.32);
   }
+}
+/* 玻璃面统一组合：填充 + 顶部渐变高光带（折射错觉） + rim 边 + inset 镜面高光 */
+.glass-surface {
+  background: linear-gradient(180deg, var(--glass-top), rgba(255, 255, 255, 0) 55%), var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-rim);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-hi-low), var(--glass-shadow);
+}
+.glass-strong {
+  background: linear-gradient(180deg, var(--glass-top), rgba(255, 255, 255, 0) 55%), var(--glass-fill-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  backdrop-filter: var(--glass-blur-strong);
+  border: 1px solid var(--glass-rim);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-hi-low), 0 12px 32px rgba(0, 0, 0, 0.16);
 }
 html, body, #root { height: 100%; }
 html { background: rgb(var(--c-paper)); }
@@ -65,9 +99,15 @@ input, textarea, [contenteditable="true"] {
   border-radius: 9px; color: rgb(var(--c-ink) / 0.7);
   white-space: nowrap; text-align: center;
 }
+.segbtn { transition: transform 0.25s var(--ease-spring-soft), background 0.2s ease, box-shadow 0.3s ease; }
+.segbtn:active { transform: scale(0.96); }
 .segbtn-on {
-  background: rgb(var(--c-seg-on)); color: rgb(var(--c-ink));
-  font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
+  /* v0.4.8：选中项升级为玻璃透镜（strong 配方 + rim + inset 高光），轨道保持实色灰 */
+  background: linear-gradient(180deg, var(--glass-top), rgba(255, 255, 255, 0) 55%), var(--glass-fill-strong);
+  color: rgb(var(--c-ink));
+  font-weight: 600;
+  border: 1px solid var(--glass-rim);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-hi-low), 0 2px 8px rgb(0 0 0 / 0.14);
 }
 .btn-primary {
   background: #007aff; color: #fff; border-radius: 12px;
@@ -106,10 +146,12 @@ textarea.input { min-height: 64px; resize: vertical; }
   position: sticky;
   top: env(safe-area-inset-top);
   z-index: 30;
-  /* v0.4.7 修复：--c-bg 全项目未定义导致吸顶栏背景失效透明；改用已定义的 --c-paper（功能层毛玻璃，符合玻璃分层） */
-  background: rgb(var(--c-paper) / 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  /* v0.4.7 修复：--c-bg 全项目未定义导致吸顶栏背景失效透明（勿回归）。
+     v0.4.8：升级为统一玻璃配方（§2）——顶部高光带 + rim 下缘 + 强 blur，栏下不垫实色块 */
+  background: linear-gradient(180deg, var(--glass-top), rgba(255, 255, 255, 0) 55%), var(--glass-fill);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 rgb(var(--c-ink) / 0.08);
 }
 /* 苹果通讯录式分组列表：一张大圆角卡 + 行间细分隔线，标签小字在上、值在下 */
 .group {
@@ -122,12 +164,62 @@ textarea.input { min-height: 64px; resize: vertical; }
 .grow + .grow { border-top: 1px solid rgb(var(--c-ink) / 0.06); }
 .glabel { font-size: 13px; color: rgb(var(--c-ink) / 0.62); }
 .gvalue { font-size: 16px; margin-top: 1px; }
-/* 底部导航的选中滑块（参考生息/阅迹底栏的滑动指示，点按切换时平滑滑过去） */
+/* v0.4.8 悬浮玻璃胶囊导航（规范 §3）：左右留边 16px、悬浮于安全区之上 12px、圆角 999px */
+.tabbar-glass {
+  position: fixed; left: 16px; right: 16px;
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  max-width: 528px; margin: 0 auto; z-index: 40;
+  border-radius: 999px;
+}
+.tabbtn {
+  min-height: 52px; /* 热区 ≥44pt 不缩水（规范 §3） */
+  transition: transform 0.25s var(--ease-spring-soft), color 0.2s ease;
+}
+.tabbtn:active { transform: scale(0.96); }
+/* 底部导航的选中透镜（v0.4.8：原灰色滑块升级为玻璃透镜——strong 配方 + rim + 镜面高光，spring 滑动） */
 .nav-pill {
-  position: absolute; top: 5px; bottom: 5px; left: 4px; width: calc(50% - 8px);
-  border-radius: 999px; background: rgb(var(--c-ink) / 0.07);
-  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0.24, 1);
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 8px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--glass-top), rgba(255, 255, 255, 0) 55%), var(--glass-fill-strong);
+  border: 1px solid var(--glass-rim);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-hi-low), 0 2px 10px rgb(0 0 0 / 0.12);
+  transition: transform 0.34s var(--ease-spring);
   pointer-events: none;
+}
+/* v0.4.8 弹层玻璃化（规范 §5）：@ 选人下拉等 popover 用 strong 配方，圆角 12→16 */
+.glass-pop {
+  border-radius: 16px;
+}
+/* v0.4.8 按压反馈统一 spring（规范 §4）：只动 transform/opacity，辉光由阴影短暂增强模拟 */
+.btn-primary, .btn-ghost, .chip, .round-btn, .seg {
+  transition: transform 0.25s var(--ease-spring-soft), box-shadow 0.65s ease, background 0.2s ease;
+}
+.btn-primary:active, .btn-ghost:active, .chip:active, .round-btn:active, .seg:active {
+  transform: scale(0.96);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 0 4px rgb(var(--c-ink) / 0.05);
+}
+/* v0.4.8 无障碍回退（规范 §6） */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-surface, .glass-strong, .sticky-head, .nav-pill, .segbtn-on {
+    background: rgb(var(--c-card));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .glass-surface, .glass-strong, .sticky-head, .nav-pill, .segbtn-on {
+    background: rgb(var(--c-card));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: rgb(var(--c-ink) / 0.29);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill, .segbtn, .tabbtn, .btn-primary, .btn-ghost, .chip, .round-btn, .seg {
+    transition: none;
+  }
+  .tabbtn:active, .segbtn:active, .btn-primary:active, .btn-ghost:active,
+  .chip:active, .round-btn:active, .seg:active { transform: none; }
 }
 .input-plain {
   width: 100%; background: transparent; outline: none;

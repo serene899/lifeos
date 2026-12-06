@@ -246,7 +246,7 @@ export default function Record({ date, onDateChange, onBack }: { date: string; o
           <textarea ref={storyRef} className="input mt-1" data-testid="story" value={rec.story ?? ''} onChange={onStoryChange} placeholder="用自己的话记下来。打 @ 可以提到一个人，比如：下午跟 @张三 去吃火锅" />
         </label>
         {mention && (mentionMatches.length > 0 || mentionCanCreate) && (
-          <div className="rounded-xl border p-1.5 space-y-0.5" style={{ borderColor: 'rgb(var(--c-ink) / 0.12)', background: 'rgb(var(--c-card))' }} data-testid="mention-list">
+          <div className="glass-pop glass-strong p-1.5 space-y-0.5" data-testid="mention-list">
             {mentionMatches.map((p) => (
               <button key={p.id} type="button" className="w-full text-left px-2.5 py-2 rounded-lg active:bg-black/5 dark:active:bg-white/10" data-testid={`mention-${p.name}`} onClick={() => pickPerson(p)}>
                 <span className="font-medium">@{p.name}</span>
