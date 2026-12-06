@@ -8,16 +8,18 @@
   --c-ink: 28 28 30;
   --c-card: 255 255 255;
   --c-seg-on: 255 255 255;
-  /* v0.4.8 Liquid Glass 统一配方（规范 §2）：只用于功能层（导航/吸顶头/分段透镜/弹层），内容卡片与图表区保持实色 */
-  --glass-fill: rgba(255, 255, 255, 0.58);
-  --glass-fill-strong: rgba(255, 255, 255, 0.8); /* 规范基准 0.72，按 §5「拿不准加深填充」加深，保弹层小字对比度 */
-  --glass-blur: blur(24px) saturate(1.6);
-  --glass-blur-strong: blur(32px) saturate(1.7);
-  --glass-rim: rgba(255, 255, 255, 0.65);
-  --glass-top: rgba(255, 255, 255, 0.22);
-  --glass-hi: rgba(255, 255, 255, 0.55);
-  --glass-hi-low: rgba(255, 255, 255, 0.16);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
+  /* v0.4.11 Liquid Glass 加深轮（仅显示层）：只用于功能层（导航/吸顶头/分段透镜/弹层），内容卡片与图表区保持实色。
+     iPhone Safari：填充略加深 + 双沿 rim，避免 backdrop-filter 在真机上发灰发虚；合成层见 .glass-compose */
+  --glass-fill: rgba(255, 255, 255, 0.66);
+  --glass-fill-strong: rgba(255, 255, 255, 0.84); /* 规范基准 0.72，弹层再加深保小字 ≥4.5:1 */
+  --glass-blur: blur(28px) saturate(1.7);
+  --glass-blur-strong: blur(40px) saturate(1.85);
+  --glass-rim: rgba(255, 255, 255, 0.72);
+  --glass-rim-outer: rgba(0, 0, 0, 0.06);
+  --glass-top: rgba(255, 255, 255, 0.28);
+  --glass-hi: rgba(255, 255, 255, 0.62);
+  --glass-hi-low: rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 10px 36px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
   --ease-spring: cubic-bezier(.32, .72, .24, 1);
   --ease-spring-soft: cubic-bezier(.34, 1.25, .4, 1);
 }
@@ -27,29 +29,53 @@
     --c-ink: 242 242 247;
     --c-card: 28 28 30;
     --c-seg-on: 99 99 102;
-    --glass-fill: rgba(28, 28, 32, 0.58);
-    --glass-fill-strong: rgba(34, 34, 38, 0.8);
-    --glass-rim: rgba(255, 255, 255, 0.28);
-    --glass-top: rgba(255, 255, 255, 0.12);
-    --glass-hi: rgba(255, 255, 255, 0.28);
-    --glass-hi-low: rgba(255, 255, 255, 0.08);
-    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.32);
+    --glass-fill: rgba(28, 28, 32, 0.68);
+    --glass-fill-strong: rgba(34, 34, 38, 0.86);
+    --glass-rim: rgba(255, 255, 255, 0.34);
+    --glass-rim-outer: rgba(0, 0, 0, 0.45);
+    --glass-top: rgba(255, 255, 255, 0.16);
+    --glass-hi: rgba(255, 255, 255, 0.34);
+    --glass-hi-low: rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 10px 36px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.2);
   }
 }
-/* 玻璃面统一组合：填充 + 顶部渐变高光带（折射错觉） + rim 边 + inset 镜面高光 */
+/* 玻璃面统一组合：填充 + 顶部渐变高光带（折射错觉） + 双沿 rim + inset 镜面高光 */
+.glass-compose {
+  /* iPhone Safari：独立合成层，backdrop-filter 才稳定；装饰层勿抢触控 */
+  isolation: isolate;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
 .glass-surface {
   background: linear-gradient(180deg, var(--glass-top), rgba(255, 255, 255, 0) 55%), var(--glass-fill);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-rim);
-  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-hi-low), var(--glass-shadow);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 var(--glass-hi-low),
+    0 0 0 0.5px var(--glass-rim-outer),
+    var(--glass-shadow);
 }
+.glass-surface, .glass-strong, .sticky-head, .back-pill, .segbtn-on {
+  isolation: isolate;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+}
+/* .nav-pill 用 transform 做滑动，不能写死 translate3d；只 isolation + will-change */
+.nav-pill { isolation: isolate; will-change: transform; }
 .glass-strong {
   background: linear-gradient(180deg, var(--glass-top), rgba(255, 255, 255, 0) 55%), var(--glass-fill-strong);
   -webkit-backdrop-filter: var(--glass-blur-strong);
   backdrop-filter: var(--glass-blur-strong);
   border: 1px solid var(--glass-rim);
-  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-hi-low), 0 12px 32px rgba(0, 0, 0, 0.16);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 var(--glass-hi-low),
+    0 0 0 0.5px var(--glass-rim-outer),
+    0 14px 36px rgba(0, 0, 0, 0.18);
 }
 html, body, #root { height: 100%; }
 html { background: rgb(var(--c-paper)); }
@@ -71,6 +97,9 @@ input, textarea, [contenteditable="true"] {
   user-select: text;
   -webkit-touch-callout: default;
 }
+/* 主内容竖滑交给浏览器；横向手势留给切页监听（真机 Safari） */
+.main-pan-y { touch-action: pan-y; }
+html, body, #root { min-height: 100%; min-height: 100dvh; }
 /* 页面切换轻量过渡（淡入 + 微微上移），不引新库 */
 @keyframes screen-in {
   from { opacity: 0; transform: translateY(6px); }
@@ -192,6 +221,9 @@ textarea.input { min-height: 64px; resize: vertical; }
   bottom: calc(env(safe-area-inset-bottom) + 12px);
   max-width: 528px; margin: 0 auto; z-index: 40;
   border-radius: 999px;
+  /* 装饰层不挡页面竖滑；胶囊本体仍可点 */
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
 }
 .tabbtn {
   min-height: 52px; /* 热区 ≥44pt 不缩水（规范 §3） */
@@ -202,11 +234,19 @@ textarea.input { min-height: 64px; resize: vertical; }
 .nav-pill {
   position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 8px);
   border-radius: 999px;
-  background: linear-gradient(180deg, var(--glass-top), rgba(255, 255, 255, 0) 55%), var(--glass-fill-strong);
+  background:
+    radial-gradient(80% 120% at 50% 100%, rgba(0, 122, 255, 0.12), transparent 70%),
+    linear-gradient(180deg, var(--glass-top), rgba(255, 255, 255, 0) 55%),
+    var(--glass-fill-strong);
   border: 1px solid var(--glass-rim);
-  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-hi-low), 0 2px 10px rgb(0 0 0 / 0.12);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 var(--glass-hi-low),
+    0 0 0 0.5px var(--glass-rim-outer),
+    0 2px 12px rgb(0 0 0 / 0.14);
   transition: transform 0.34s var(--ease-spring);
   pointer-events: none;
+  overflow: hidden;
 }
 /* v0.4.8 弹层玻璃化（规范 §5）：@ 选人下拉等 popover 用 strong 配方，圆角 12→16 */
 .glass-pop {

@@ -74,7 +74,8 @@ export default function App() {
 
   return (
     <div className="min-h-full flex flex-col" data-testid="app-root" ref={rootRef}>
-      <main className={`flex-1 w-full max-w-[560px] mx-auto px-4 pt-5 ${overlay ? 'pb-6' : 'pb-[104px]'}`}>
+      {/* touch-action:pan-y —— 主内容区只交给浏览器竖滑；横向留给下方原生 touch 切页（真机 Safari 上比全局 manipulation 更稳） */}
+      <main className={`main-pan-y flex-1 w-full max-w-[560px] mx-auto px-4 pt-5 ${overlay ? 'pb-6' : 'pb-[104px]'}`}>
         <div key={viewKey} className="screen-anim">
         {overlay?.type === 'record' ? (
           <Record key={recordDate} date={recordDate} onDateChange={setRecordDate} onBack={closeOverlay} />
