@@ -69,20 +69,21 @@ test('v0.4.9 左右滑动切换首页/人物', async ({ page }) => {
     await page.evaluate(
       ([fx, tx]) => {
         const el = document.querySelector('[data-testid="app-root"]') as HTMLElement;
-        const mk = (type: string, x: number) => {
+        const mk = (type: string, x: number, active: boolean) => {
           const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 });
           el.dispatchEvent(
             new TouchEvent(type, {
               bubbles: true,
               cancelable: true,
-              touches: type === 'touchend' ? [] : [t],
+              touches: active ? [t] : [],
               changedTouches: [t],
-              targetTouches: type === 'touchend' ? [] : [t],
+              targetTouches: active ? [t] : [],
             }),
           );
         };
-        mk('touchstart', fx);
-        mk('touchend', tx);
+        mk('touchstart', fx, true);
+        mk('touchmove', tx, true);
+        mk('touchend', tx, false);
       },
       [fromX, toX],
     );
@@ -96,20 +97,21 @@ test('v0.4.9 左右滑动切换首页/人物', async ({ page }) => {
   // 竖向为主的滑动不切换
   await page.evaluate(() => {
     const el = document.querySelector('[data-testid="app-root"]') as HTMLElement;
-    const mk = (type: string, x: number, y: number) => {
+    const mk = (type: string, x: number, y: number, active: boolean) => {
       const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
       el.dispatchEvent(
         new TouchEvent(type, {
           bubbles: true,
           cancelable: true,
-          touches: type === 'touchend' ? [] : [t],
+          touches: active ? [t] : [],
           changedTouches: [t],
-          targetTouches: type === 'touchend' ? [] : [t],
+          targetTouches: active ? [t] : [],
         }),
       );
     };
-    mk('touchstart', 200, 300);
-    mk('touchend', 215, 520);
+    mk('touchstart', 200, 300, true);
+    mk('touchmove', 215, 520, true);
+    mk('touchend', 215, 520, false);
   });
   await expect(page.getByTestId('record-today')).toBeVisible();
 });

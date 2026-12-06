@@ -1,5 +1,4 @@
-import { useRef, useState } from 'react';
-import type { TouchEvent as RTouchEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Home from './screens/Home';
 import Record from './screens/Record';
 import Data from './screens/Data';
@@ -30,28 +29,51 @@ export default function App() {
   const closeOverlay = () => setOverlay(null);
   const viewKey = overlay?.type === 'record' ? 'record' : overlay?.type === 'settings' ? 'settings' : tab;
 
-  // v0.4.9 左右滑动切换一级页（所有者 2026-12-07 要求）：左滑去人物、右滑回首页。
-  // 只认「够长且明显横向」的滑动，竖向滚动与输入框内的手势不触发；二级页打开时不切换。
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const onTouchStart = (e: RTouchEvent) => {
-    const t = e.touches[0];
-    touchStart.current = t ? { x: t.clientX, y: t.clientY } : null;
-  };
-  const onTouchEnd = (e: RTouchEvent) => {
-    const s = touchStart.current;
-    touchStart.current = null;
-    if (!s || overlay) return;
-    if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return;
-    const t = e.changedTouches[0];
-    if (!t) return;
-    const dx = t.clientX - s.x;
-    const dy = t.clientY - s.y;
-    if (Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-    setTab(dx < 0 ? 'people' : 'home');
-  };
+  // v0.4.9 提出、v0.4.10 重做：左右滑动切换一级页（左滑去人物、右滑回首页）。
+  // v0.4.9 用 React onTouchEnd 在抬手时判定（72px），真机实测滑不动——真手指滑动多被浏览器
+  // 当滚动接管、touchend 时机与坐标都不可靠。v0.4.10 改原生监听 + touchmove 中途触发：
+  // 横向滑过 48px 且明显横向就立刻切页（不等抬手，像原生 Tab 栏），一次手势只切一次；
+  // 竖向滚动、输入区手势、二级页打开时不触发。
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stateRef = useRef({ overlay: false, tab });
+  stateRef.current = { overlay: !!overlay, tab };
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    let start: { x: number; y: number; ok: boolean } | null = null;
+    let fired = false;
+    const onStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) { start = null; return; }
+      const target = e.target as HTMLElement;
+      start = { x: t.clientX, y: t.clientY, ok: !target.closest('input, textarea, select, [contenteditable="true"]') };
+      fired = false;
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!start || !start.ok || fired || stateRef.current.overlay) return;
+      const t = e.touches[0];
+      if (!t) return;
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      fired = true;
+      setTab(dx < 0 ? 'people' : 'home');
+    };
+    const onEnd = () => { start = null; };
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: true });
+    el.addEventListener('touchend', onEnd);
+    el.addEventListener('touchcancel', onEnd);
+    return () => {
+      el.removeEventListener('touchstart', onStart);
+      el.removeEventListener('touchmove', onMove);
+      el.removeEventListener('touchend', onEnd);
+      el.removeEventListener('touchcancel', onEnd);
+    };
+  }, []);
 
   return (
-    <div className="min-h-full flex flex-col" data-testid="app-root" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <div className="min-h-full flex flex-col" data-testid="app-root" ref={rootRef}>
       <main className={`flex-1 w-full max-w-[560px] mx-auto px-4 pt-5 ${overlay ? 'pb-6' : 'pb-[104px]'}`}>
         <div key={viewKey} className="screen-anim">
         {overlay?.type === 'record' ? (
