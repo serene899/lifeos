@@ -49,3 +49,67 @@ test('v0.4.6 App 化手感：全局 CSS 行为与页面过渡', async ({ page })
   });
   expect(anim).toBe('screen-in');
 });
+
+test('v0.4.9 设置页顶部只剩返回胶囊、没有整条吸顶横幅', async ({ page }) => {
+  await page.getByTestId('open-settings').click();
+  const back = page.getByTestId('back-home');
+  await expect(back).toBeVisible();
+  await expect(back).toHaveClass(/back-pill/);
+  // 设置页里不应再有 .sticky-head 横幅（人物页的标题栏不在本页，不受影响）
+  await expect(page.locator('.sticky-head')).toHaveCount(0);
+  // 往下滚，返回胶囊仍吸在顶部可点
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await expect(back).toBeVisible();
+  await back.click();
+  await expect(page.getByTestId('record-today')).toBeVisible();
+});
+
+test('v0.4.9 左右滑动切换首页/人物', async ({ page }) => {
+  const swipe = async (fromX: number, toX: number) => {
+    await page.evaluate(
+      ([fx, tx]) => {
+        const el = document.querySelector('[data-testid="app-root"]') as HTMLElement;
+        const mk = (type: string, x: number) => {
+          const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 });
+          el.dispatchEvent(
+            new TouchEvent(type, {
+              bubbles: true,
+              cancelable: true,
+              touches: type === 'touchend' ? [] : [t],
+              changedTouches: [t],
+              targetTouches: type === 'touchend' ? [] : [t],
+            }),
+          );
+        };
+        mk('touchstart', fx);
+        mk('touchend', tx);
+      },
+      [fromX, toX],
+    );
+  };
+  // 左滑 → 人物
+  await swipe(320, 180);
+  await expect(page.getByTestId('add-person')).toBeVisible();
+  // 右滑 → 回首页
+  await swipe(120, 300);
+  await expect(page.getByTestId('record-today')).toBeVisible();
+  // 竖向为主的滑动不切换
+  await page.evaluate(() => {
+    const el = document.querySelector('[data-testid="app-root"]') as HTMLElement;
+    const mk = (type: string, x: number, y: number) => {
+      const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+      el.dispatchEvent(
+        new TouchEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          touches: type === 'touchend' ? [] : [t],
+          changedTouches: [t],
+          targetTouches: type === 'touchend' ? [] : [t],
+        }),
+      );
+    };
+    mk('touchstart', 200, 300);
+    mk('touchend', 215, 520);
+  });
+  await expect(page.getByTestId('record-today')).toBeVisible();
+});

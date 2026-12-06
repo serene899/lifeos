@@ -138,8 +138,8 @@ export default function Record({ date, onDateChange, onBack }: { date: string; o
 
   return (
     <div className="space-y-4">
-      <div className="sticky-head -mx-4 px-4 py-1.5">
-        <button className="text-[#007aff] text-sm" onClick={onBack} data-testid="back-home">‹ 返回首页</button>
+      <div className="sticky-plain -mx-4 px-4 py-1.5">
+        <button className="back-pill" onClick={onBack} data-testid="back-home">‹ 返回首页</button>
       </div>
       <header>
         <h1 className="text-[22px] font-bold tracking-tight">日常记录</h1>

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { TouchEvent as RTouchEvent } from 'react';
 import Home from './screens/Home';
 import Record from './screens/Record';
 import Data from './screens/Data';
@@ -29,8 +30,28 @@ export default function App() {
   const closeOverlay = () => setOverlay(null);
   const viewKey = overlay?.type === 'record' ? 'record' : overlay?.type === 'settings' ? 'settings' : tab;
 
+  // v0.4.9 左右滑动切换一级页（所有者 2026-12-07 要求）：左滑去人物、右滑回首页。
+  // 只认「够长且明显横向」的滑动，竖向滚动与输入框内的手势不触发；二级页打开时不切换。
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: RTouchEvent) => {
+    const t = e.touches[0];
+    touchStart.current = t ? { x: t.clientX, y: t.clientY } : null;
+  };
+  const onTouchEnd = (e: RTouchEvent) => {
+    const s = touchStart.current;
+    touchStart.current = null;
+    if (!s || overlay) return;
+    if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - s.x;
+    const dy = t.clientY - s.y;
+    if (Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    setTab(dx < 0 ? 'people' : 'home');
+  };
+
   return (
-    <div className="min-h-full flex flex-col">
+    <div className="min-h-full flex flex-col" data-testid="app-root" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <main className={`flex-1 w-full max-w-[560px] mx-auto px-4 pt-5 ${overlay ? 'pb-6' : 'pb-[104px]'}`}>
         <div key={viewKey} className="screen-anim">
         {overlay?.type === 'record' ? (
