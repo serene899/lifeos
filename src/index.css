@@ -22,19 +22,6 @@
   --glass-shadow: 0 10px 36px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
   --ease-spring: cubic-bezier(.32, .72, .24, 1);
   --ease-spring-soft: cubic-bezier(.34, 1.25, .4, 1);
-  /* v0.4.13 底栏 3D 液态指示块（对齐阅迹；折射染色用系统蓝） */
-  --nav-pill-bg: linear-gradient(180deg, rgb(255 255 255 / 0.95) 0%, rgb(255 255 255 / 0.6) 38%, rgb(255 255 255 / 0.42) 58%, rgb(0 122 255 / 0.17) 100%);
-  --nav-pill-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 0.95),
-    inset 0 0 0 1px rgb(255 255 255 / 0.55),
-    inset 1px 0 1px rgb(255 255 255 / 0.5),
-    inset -1px 0 1px rgb(255 255 255 / 0.35),
-    inset 0 -7px 13px rgb(0 122 255 / 0.1),
-    inset 0 -1px 0 rgb(28 28 30 / 0.08),
-    0 10px 24px rgb(28 28 30 / 0.14),
-    0 2px 6px rgb(28 28 30 / 0.08);
-  --nav-pill-gloss: linear-gradient(180deg, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0) 92%);
-  --nav-pill-caustic: radial-gradient(62% 95% at 50% 100%, rgb(0 122 255 / 0.22), rgb(0 122 255 / 0) 70%);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -50,18 +37,6 @@
     --glass-hi: rgba(255, 255, 255, 0.34);
     --glass-hi-low: rgba(255, 255, 255, 0.1);
     --glass-shadow: 0 10px 36px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.2);
-    --nav-pill-bg: linear-gradient(180deg, rgb(152 152 157 / 0.52) 0%, rgb(99 99 102 / 0.34) 38%, rgb(58 58 60 / 0.3) 58%, rgb(10 132 255 / 0.27) 100%);
-    --nav-pill-shadow:
-      inset 0 1px 1px rgb(255 255 255 / 0.45),
-      inset 0 0 0 1px rgb(255 255 255 / 0.22),
-      inset 1px 0 1px rgb(255 255 255 / 0.18),
-      inset -1px 0 1px rgb(255 255 255 / 0.12),
-      inset 0 -7px 13px rgb(10 132 255 / 0.16),
-      inset 0 -1px 0 rgb(0 0 0 / 0.35),
-      0 10px 24px rgb(0 0 0 / 0.55),
-      0 2px 6px rgb(0 0 0 / 0.45);
-    --nav-pill-gloss: linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 92%);
-    --nav-pill-caustic: radial-gradient(62% 95% at 50% 100%, rgb(10 132 255 / 0.3), rgb(10 132 255 / 0) 70%);
   }
 }
 /* 玻璃面统一组合：填充 + 顶部渐变高光带（折射错觉） + 双沿 rim + inset 镜面高光 */
@@ -89,8 +64,6 @@
   -webkit-transform: translate3d(0, 0, 0);
   transform: translate3d(0, 0, 0);
 }
-/* .nav-pill 用 transform 做滑动，不能写死 translate3d；只 isolation + will-change */
-.nav-pill { isolation: isolate; will-change: transform; }
 .glass-strong {
   background: linear-gradient(180deg, var(--glass-top), rgba(255, 255, 255, 0) 55%), var(--glass-fill-strong);
   -webkit-backdrop-filter: var(--glass-blur-strong);
@@ -122,8 +95,6 @@ input, textarea, [contenteditable="true"] {
   user-select: text;
   -webkit-touch-callout: default;
 }
-/* 主内容竖滑交给浏览器；横向手势留给切页监听（真机 Safari） */
-.main-pan-y { touch-action: pan-y; }
 html, body, #root { min-height: 100%; min-height: 100dvh; }
 /* 页面切换轻量过渡（淡入 + 微微上移），不引新库 */
 @keyframes screen-in {
@@ -240,39 +211,6 @@ textarea.input { min-height: 64px; resize: vertical; }
 .grow + .grow { border-top: 1px solid rgb(var(--c-ink) / 0.06); }
 .glabel { font-size: 13px; color: rgb(var(--c-ink) / 0.62); }
 .gvalue { font-size: 16px; margin-top: 1px; }
-/* v0.4.8 悬浮玻璃胶囊导航（规范 §3）：左右留边 16px、悬浮于安全区之上 12px、圆角 999px */
-.tabbar-glass {
-  position: fixed; left: 16px; right: 16px;
-  bottom: calc(env(safe-area-inset-bottom) + 12px);
-  max-width: 528px; margin: 0 auto; z-index: 40;
-  border-radius: 999px;
-  /* 装饰层不挡页面竖滑；胶囊本体仍可点 */
-  -webkit-transform: translate3d(0, 0, 0);
-  transform: translate3d(0, 0, 0);
-}
-.tabbtn {
-  min-height: 52px; /* 热区 ≥44pt 不缩水（规范 §3） */
-  transition: transform 0.25s var(--ease-spring-soft), color 0.2s ease;
-}
-.tabbtn:active { transform: scale(0.96); }
-/* 底部导航的选中透镜（v0.4.8：原灰色滑块升级为玻璃透镜——strong 配方 + rim + 镜面高光，spring 滑动） */
-.nav-pill {
-  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 8px);
-  border-radius: 999px;
-  background:
-    radial-gradient(80% 120% at 50% 100%, rgba(0, 122, 255, 0.12), transparent 70%),
-    linear-gradient(180deg, var(--glass-top), rgba(255, 255, 255, 0) 55%),
-    var(--glass-fill-strong);
-  border: 1px solid var(--glass-rim);
-  box-shadow:
-    inset 0 1px 0 var(--glass-hi),
-    inset 0 -1px 0 var(--glass-hi-low),
-    0 0 0 0.5px var(--glass-rim-outer),
-    0 2px 12px rgb(0 0 0 / 0.14);
-  transition: transform 0.34s var(--ease-spring);
-  pointer-events: none;
-  overflow: hidden;
-}
 /* v0.4.8 弹层玻璃化（规范 §5）：@ 选人下拉等 popover 用 strong 配方，圆角 12→16 */
 .glass-pop {
   border-radius: 16px;
@@ -287,14 +225,14 @@ textarea.input { min-height: 64px; resize: vertical; }
 }
 /* v0.4.8 无障碍回退（规范 §6） */
 @media (prefers-reduced-transparency: reduce) {
-  .glass-surface, .glass-strong, .sticky-head, .nav-pill, .segbtn-on, .back-pill {
+  .glass-surface, .glass-strong, .sticky-head, .segbtn-on, .back-pill {
     background: rgb(var(--c-card));
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 }
 @media (prefers-contrast: more) {
-  .glass-surface, .glass-strong, .sticky-head, .nav-pill, .segbtn-on, .back-pill {
+  .glass-surface, .glass-strong, .sticky-head, .segbtn-on, .back-pill {
     background: rgb(var(--c-card));
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -302,10 +240,10 @@ textarea.input { min-height: 64px; resize: vertical; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav-pill, .segbtn, .tabbtn, .btn-primary, .btn-ghost, .chip, .round-btn, .seg {
+  .segbtn, .btn-primary, .btn-ghost, .chip, .round-btn, .seg {
     transition: none;
   }
-  .tabbtn:active, .segbtn:active, .btn-primary:active, .btn-ghost:active,
+  .segbtn:active, .btn-primary:active, .btn-ghost:active,
   .chip:active, .round-btn:active, .seg:active { transform: none; }
 }
 .input-plain {
@@ -320,37 +258,3 @@ textarea.input { min-height: 64px; resize: vertical; }
   display: flex; align-items: center; justify-content: center; font-size: 17px;
 }
 
-
-/* v0.4.13：底栏对齐阅迹 —— 悬浮玻璃胶囊 + 3D 液态指示块 */
-.glass-nav {
-  background: linear-gradient(180deg, var(--glass-top), rgba(255, 255, 255, 0) 55%), var(--glass-fill);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-rim);
-  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-hi-low), 0 0 0 0.5px var(--glass-rim-outer), var(--glass-shadow);
-  isolation: isolate;
-  -webkit-transform: translate3d(0, 0, 0);
-  transform: translate3d(0, 0, 0);
-}
-.nav-pill-3d {
-  background: var(--nav-pill-bg);
-  box-shadow: var(--nav-pill-shadow);
-  backdrop-filter: blur(6px) saturate(1.5) brightness(1.03);
-  -webkit-backdrop-filter: blur(6px) saturate(1.5) brightness(1.03);
-  will-change: transform;
-  overflow: hidden;
-}
-.nav-pill-gloss, .nav-pill-caustic { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
-.nav-pill-gloss { background: var(--nav-pill-gloss); }
-.nav-pill-caustic { background: var(--nav-pill-caustic); }
-@media (prefers-reduced-transparency: reduce) {
-  .glass-nav { background: rgb(var(--c-card)); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .nav-pill-3d { backdrop-filter: none; -webkit-backdrop-filter: none; }
-}
-@media (prefers-contrast: more) {
-  .glass-nav { background: rgb(var(--c-card)); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: rgb(var(--c-ink) / 0.29); }
-  .nav-pill-3d { backdrop-filter: none; -webkit-backdrop-filter: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav-pill-3d { transition: none !important; }
-}

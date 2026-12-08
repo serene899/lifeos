@@ -64,40 +64,19 @@ test('v0.4.9 设置页顶部只剩返回胶囊、没有整条吸顶横幅', asyn
   await expect(page.getByTestId('record-today')).toBeVisible();
 });
 
-test('v0.4.9 左右滑动切换首页/人物', async ({ page }) => {
-  const swipe = async (fromX: number, toX: number) => {
-    await page.evaluate(
-      ([fx, tx]) => {
-        const el = document.querySelector('[data-testid="app-root"]') as HTMLElement;
-        const mk = (type: string, x: number, active: boolean) => {
-          const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 });
-          el.dispatchEvent(
-            new TouchEvent(type, {
-              bubbles: true,
-              cancelable: true,
-              touches: active ? [t] : [],
-              changedTouches: [t],
-              targetTouches: active ? [t] : [],
-            }),
-          );
-        };
-        mk('touchstart', fx, true);
-        mk('touchmove', tx, true);
-        mk('touchend', tx, false);
-      },
-      [fromX, toX],
-    );
-  };
-  // v0.4.12：右滑 → 人物，左滑 → 回首页
-  await swipe(120, 300);
+test('v0.4.14 朴素底栏：只有点按切换、无滑动块、横滑不切页', async ({ page }) => {
+  // 液态滑动块已删除
+  await expect(page.getByTestId('nav-pill')).toHaveCount(0);
+  // 点按切换照常工作
+  await page.getByTestId('tab-people').click();
   await expect(page.getByTestId('add-person')).toBeVisible();
-  await swipe(320, 180);
+  await page.getByTestId('tab-home').click();
   await expect(page.getByTestId('record-today')).toBeVisible();
-  // 竖向为主的滑动不切换
+  // 整页横向滑动不再切页（v0.4.9–v0.4.12 的手势已按所有者指令删除）
   await page.evaluate(() => {
     const el = document.querySelector('[data-testid="app-root"]') as HTMLElement;
-    const mk = (type: string, x: number, y: number, active: boolean) => {
-      const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+    const mk = (type: string, x: number, active: boolean) => {
+      const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 });
       el.dispatchEvent(
         new TouchEvent(type, {
           bubbles: true,
@@ -108,9 +87,9 @@ test('v0.4.9 左右滑动切换首页/人物', async ({ page }) => {
         }),
       );
     };
-    mk('touchstart', 200, 300, true);
-    mk('touchmove', 215, 520, true);
-    mk('touchend', 215, 520, false);
+    mk('touchstart', 120, true);
+    mk('touchmove', 300, true);
+    mk('touchend', 300, false);
   });
   await expect(page.getByTestId('record-today')).toBeVisible();
 });
