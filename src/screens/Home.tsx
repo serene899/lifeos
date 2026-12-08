@@ -100,9 +100,9 @@ export default function Home({ goRecord, openSettings }: { goRecord: (date: stri
 
   return (
     <div className="space-y-4">
-      <header className="flex items-center justify-between">
-        <h1 className="text-[22px] font-bold tracking-tight">人生K线图</h1>
-        <button className="btn-ghost !rounded-full" onClick={openSettings} data-testid="open-settings" aria-label="设置与数据管理">⚙ 设置</button>
+      <header className="flex items-start justify-between gap-3 pt-1">
+        <h1 className="large-title">人生K线图</h1>
+        <button className="btn-ghost !rounded-full shrink-0 mt-1.5" onClick={openSettings} data-testid="open-settings" aria-label="设置与数据管理">设置</button>
       </header>
 
       <div className="segbar" data-testid="dim-seg">

@@ -196,7 +196,7 @@ export default function People({ goRecord }: { goRecord: (date: string) => void 
   return (
     <div className="space-y-4">
       <header className="sticky-head -mx-4 px-4 py-2 flex items-center justify-between">
-        <h1 className="text-[22px] font-bold tracking-tight">人物</h1>
+        <h1 className="large-title">人物</h1>
         <button className="round-btn" onClick={() => setEditing('new')} data-testid="add-person" aria-label="添加一个人">＋</button>
       </header>
       <p className="muted text-sm leading-relaxed -mt-2">写上「他是我的谁」。写故事时打 @ 就能提到 TA，点开一个人就能看到所有和 TA 有关的日子。人只是标记，不打分、不进六维。</p>
