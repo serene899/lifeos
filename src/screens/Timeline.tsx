@@ -88,7 +88,7 @@ export default function Timeline({ goRecord }: { goRecord: (date: string) => voi
           <div key={`${it.date}-${i}`} className="card !py-3 text-sm flex gap-3">
             <div className="shrink-0 w-[74px]">
               <div className="muted text-xs">{it.date}</div>
-              <div className={`text-[11px] mt-0.5 ${it.kind === 'event' ? 'text-[#af52de]' : 'text-[color:var(--accent)]'}`}>{it.kind === 'event' ? '◆ 事件' : '日记'}</div>
+              <div className="text-[11px] mt-0.5 text-[color:var(--accent)]">{it.kind === 'event' ? '◆ 事件' : '日记'}</div>
             </div>
             <div className="flex-1 min-w-0">
               <button className="text-left w-full" onClick={() => goRecord(it.date)}>

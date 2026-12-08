@@ -206,7 +206,7 @@ export default function Home({ goRecord, openSettings }: { goRecord: (date: stri
           <div className="space-y-1.5">
             {selEvents.map((e) => (
               <div key={e.id} className="flex items-start gap-2 text-sm">
-                <span className="text-[#af52de]">◆</span>
+                <span className="text-[color:var(--accent)]">◆</span>
                 <span className="flex-1"><MentionText text={e.title} people={people ?? []} />{e.note ? <span className="muted"> ｜<MentionText text={e.note} people={people ?? []} /></span> : null}</span>
                 <button className="text-[color:var(--accent)] text-xs shrink-0" onClick={() => { setEvForm({ id: e.id, date: e.date, title: e.title, note: e.note ?? '' }); setEvMention(null); }}>编辑</button>
                 <button className="text-[#ff3b30] text-xs shrink-0" onClick={() => onDeleteEvent(e)}>删除</button>

@@ -16,7 +16,7 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
 /**
  * v0.4.0 产品结构：底部两个一级入口——首页与人物。
  * v0.4.14：朴素占位底栏（无悬浮胶囊/液态拖块/整页横滑）。
- * v0.4.16 Deep：图标紫对齐；Tab 改系统式玻璃底栏 + 选中 soft 底；二级页 UINavigation 右推入。
+ * v0.4.17：主题紫改对齐图标玻璃柱靛紫 #543C9C / 深色 #A890E8；事件标记改走 accent。
  */
 export default function App() {
   const [tab, setTab] = useState<Tab>('home');
