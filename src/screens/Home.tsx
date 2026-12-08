@@ -19,7 +19,7 @@ function MentionText({ text, people }: { text: string; people: Person[] }) {
   return (
     <>
       {parseMentions(text, people).map((s, i) => s.person
-        ? <span key={i} className="font-medium text-[#007aff]">{s.text}</span>
+        ? <span key={i} className="font-medium text-[color:var(--accent)]">{s.text}</span>
         : <span key={i}>{s.text}</span>)}
     </>
   );
@@ -146,7 +146,7 @@ export default function Home({ goRecord, openSettings }: { goRecord: (date: stri
               const s = 4.2;
               return <polygon key={i} data-testid="auto-point" onClick={pick} style={pick ? { cursor: 'pointer' } : undefined} points={`${cx(i)},${y(v) - s} ${cx(i) + s},${y(v)} ${cx(i)},${y(v) + s} ${cx(i) - s},${y(v)}`} fill="#f59e0b" stroke="none" />;
             }
-            return <circle key={i} data-testid="point" onClick={pick} style={pick ? { cursor: 'pointer' } : undefined} cx={cx(i)} cy={y(v)} r={3.2} fill="none" stroke="#007aff" strokeWidth={1.8} />;
+            return <circle key={i} data-testid="point" onClick={pick} style={pick ? { cursor: 'pointer' } : undefined} cx={cx(i)} cy={y(v)} r={3.2} fill="none" stroke="var(--accent)" strokeWidth={1.8} />;
           })}
           {bars.map((b, i) => {
             if (i % Math.ceil(bars.length / 6) !== 0 && i !== bars.length - 1) return null;
@@ -163,7 +163,7 @@ export default function Home({ goRecord, openSettings }: { goRecord: (date: stri
       </section>
 
       <button className="btn-primary w-full !py-3" onClick={() => goRecord(today)} data-testid="record-today">✎ 记录今天</button>
-      {msg && <p className="text-sm text-[#007aff]">{msg}</p>}
+      {msg && <p className="text-sm text-[color:var(--accent)]">{msg}</p>}
 
       {period === 'day' && selected && (
         <section className="card space-y-3" data-testid="day-detail">
@@ -208,12 +208,12 @@ export default function Home({ goRecord, openSettings }: { goRecord: (date: stri
               <div key={e.id} className="flex items-start gap-2 text-sm">
                 <span className="text-[#af52de]">◆</span>
                 <span className="flex-1"><MentionText text={e.title} people={people ?? []} />{e.note ? <span className="muted"> ｜<MentionText text={e.note} people={people ?? []} /></span> : null}</span>
-                <button className="text-[#007aff] text-xs shrink-0" onClick={() => { setEvForm({ id: e.id, date: e.date, title: e.title, note: e.note ?? '' }); setEvMention(null); }}>编辑</button>
+                <button className="text-[color:var(--accent)] text-xs shrink-0" onClick={() => { setEvForm({ id: e.id, date: e.date, title: e.title, note: e.note ?? '' }); setEvMention(null); }}>编辑</button>
                 <button className="text-[#ff3b30] text-xs shrink-0" onClick={() => onDeleteEvent(e)}>删除</button>
               </div>
             ))}
             {!evForm && (
-              <button className="text-[#007aff] text-sm" onClick={() => { setEvForm({ date: selected, title: '', note: '' }); setEvMention(null); }} data-testid="add-event-btn">＋ 添加事件</button>
+              <button className="text-[color:var(--accent)] text-sm" onClick={() => { setEvForm({ date: selected, title: '', note: '' }); setEvMention(null); }} data-testid="add-event-btn">＋ 添加事件</button>
             )}
             {evForm && (
               <div className="space-y-2 pt-1" data-testid="event-form">
@@ -266,7 +266,7 @@ export default function Home({ goRecord, openSettings }: { goRecord: (date: stri
           // 完全没记录的日子用安静的瘦行（无卡片底），列表不被空卡片淹没；有内容的仍是卡片
           const quiet = !day && b.kind === 'empty' && evs.length === 0 && !isSel;
           return (
-            <button key={b.date} className={quiet ? `w-full text-left text-sm px-2 py-1.5 ${summary ? 'opacity-80' : 'opacity-55'}` : 'card !py-3 text-sm w-full text-left'} style={isSel ? { borderColor: '#007aff' } : undefined} onClick={() => setSelected(isSel ? null : b.date)} data-testid="day-row" data-date={b.date}>
+            <button key={b.date} className={quiet ? `w-full text-left text-sm px-2 py-1.5 ${summary ? 'opacity-80' : 'opacity-55'}` : 'card !py-3 text-sm w-full text-left'} style={isSel ? { borderColor: 'var(--accent)' } : undefined} onClick={() => setSelected(isSel ? null : b.date)} data-testid="day-row" data-date={b.date}>
               <div className="flex justify-between gap-3">
                 <span className={`${quiet ? '' : 'font-medium'} shrink-0`}>{b.date.slice(5)}</span>
                 <span className="muted text-right">

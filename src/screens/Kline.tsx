@@ -89,7 +89,7 @@ export default function Kline({ goRecord }: { goRecord: (date: string) => void }
               const s = 4.2;
               return <polygon key={i} data-testid="auto-point" points={`${cx(i)},${y(v) - s} ${cx(i) + s},${y(v)} ${cx(i)},${y(v) + s} ${cx(i) - s},${y(v)}`} fill="#f59e0b" stroke="none" />;
             }
-            return <circle key={i} data-testid="point" cx={cx(i)} cy={y(v)} r={3.2} fill="none" stroke="#007aff" strokeWidth={1.8} />;
+            return <circle key={i} data-testid="point" cx={cx(i)} cy={y(v)} r={3.2} fill="none" stroke="var(--accent)" strokeWidth={1.8} />;
           })}
           {bars.map((b, i) => {
             if (i % Math.ceil(bars.length / 6) !== 0 && i !== bars.length - 1) return null;

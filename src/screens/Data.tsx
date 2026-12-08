@@ -230,7 +230,7 @@ export default function Data({ goRecord, onBack }: { goRecord: (date: string) =>
             </div>
           </div>
         )}
-        {msg && <p className="text-sm text-[#007aff]" data-testid="data-msg">{msg}</p>}
+        {msg && <p className="text-sm text-[color:var(--accent)]" data-testid="data-msg">{msg}</p>}
       </section>
 
       <section className="card">

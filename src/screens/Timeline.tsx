@@ -10,7 +10,7 @@ function Hl({ text, people }: { text: string; people: Person[] }) {
   return (
     <>
       {parseMentions(text, people).map((s, i) => s.person
-        ? <span key={i} className="font-medium text-[#007aff]">{s.text}</span>
+        ? <span key={i} className="font-medium text-[color:var(--accent)]">{s.text}</span>
         : <span key={i}>{s.text}</span>)}
     </>
   );
@@ -80,7 +80,7 @@ export default function Timeline({ goRecord }: { goRecord: (date: string) => voi
           </div>
         </section>
       )}
-      {msg && <p className="text-sm text-[#007aff]">{msg}</p>}
+      {msg && <p className="text-sm text-[color:var(--accent)]">{msg}</p>}
 
       <section className="space-y-2" data-testid="timeline-list">
         {items.length === 0 && <p className="muted text-sm">还没有内容。先去记录今天，或添加一个事件。</p>}
@@ -88,7 +88,7 @@ export default function Timeline({ goRecord }: { goRecord: (date: string) => voi
           <div key={`${it.date}-${i}`} className="card !py-3 text-sm flex gap-3">
             <div className="shrink-0 w-[74px]">
               <div className="muted text-xs">{it.date}</div>
-              <div className={`text-[11px] mt-0.5 ${it.kind === 'event' ? 'text-[#af52de]' : 'text-[#007aff]'}`}>{it.kind === 'event' ? '◆ 事件' : '日记'}</div>
+              <div className={`text-[11px] mt-0.5 ${it.kind === 'event' ? 'text-[#af52de]' : 'text-[color:var(--accent)]'}`}>{it.kind === 'event' ? '◆ 事件' : '日记'}</div>
             </div>
             <div className="flex-1 min-w-0">
               <button className="text-left w-full" onClick={() => goRecord(it.date)}>
@@ -97,7 +97,7 @@ export default function Timeline({ goRecord }: { goRecord: (date: string) => voi
               </button>
               {it.event && (
                 <div className="flex gap-3 mt-1.5">
-                  <button className="text-[#007aff] text-xs" onClick={() => openEdit(it.event!)}>编辑</button>
+                  <button className="text-[color:var(--accent)] text-xs" onClick={() => openEdit(it.event!)}>编辑</button>
                   <button className="text-[#ff3b30] text-xs" onClick={() => onDelete(it.event!)}>删除</button>
                   {it.event.synthetic && <span className="muted text-xs">示例</span>}
                 </div>

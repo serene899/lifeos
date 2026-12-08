@@ -254,7 +254,7 @@ export default function Record({ date, onDateChange, onBack }: { date: string; o
               </button>
             ))}
             {mentionCanCreate && (
-              <button type="button" className="w-full text-left px-2.5 py-2 rounded-lg text-[#007aff]" data-testid="mention-create" onClick={() => createAndPick(mention.query.trim())}>
+              <button type="button" className="w-full text-left px-2.5 py-2 rounded-lg text-[color:var(--accent)]" data-testid="mention-create" onClick={() => createAndPick(mention.query.trim())}>
                 ＋ 新建联系人「{mention.query.trim()}」（关系之后到「人物」页补）
               </button>
             )}
@@ -269,7 +269,7 @@ export default function Record({ date, onDateChange, onBack }: { date: string; o
           <p className="muted">最好/最差必须包住晨间与晚间，这是K线的真实约束；改对了再保存，我不会替你改数。</p>
         </section>
       )}
-      {msg && <p className="text-sm text-[#007aff]" data-testid="save-msg">{msg}</p>}
+      {msg && <p className="text-sm text-[color:var(--accent)]" data-testid="save-msg">{msg}</p>}
 
       <div className="flex gap-2 pb-2">
         <button className="btn-primary flex-1" onClick={onSave} data-testid="save-btn">保存这一天</button>

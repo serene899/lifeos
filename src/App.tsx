@@ -19,7 +19,7 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
  *
  * v0.4.14 导航重做（所有者 2026-12-09 指令）：此前逐版叠加的「优化」全部删除——
  * 悬浮玻璃胶囊（v0.4.8）、整页左右滑动切页（v0.4.9–v0.4.12）、3D 液态指示块（v0.4.13）。
- * 新底栏回到朴素形态：占位式吸底（不遮内容）、只有点按切换、选中变蓝加粗，没有滑动块。
+ * 新底栏回到朴素形态：占位式吸底（不遮内容）、只有点按切换、选中变主题紫加粗，没有滑动块。
  */
 export default function App() {
   const [tab, setTab] = useState<Tab>('home');
@@ -60,7 +60,7 @@ export default function App() {
                   data-testid={`tab-${t.key}`}
                   onClick={() => setTab(t.key)}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 text-[11.5px] ${active ? 'text-[#007aff] font-semibold' : 'text-[rgb(var(--c-ink))]/55'}`}
+                  className={`pressable flex min-h-[52px] flex-col items-center justify-center gap-0.5 text-[11.5px] transition-transform duration-150 [transition-timing-function:var(--ease-spring-soft)] ${active ? 'text-[color:var(--accent)] font-semibold' : 'text-[rgb(var(--c-ink))]/55'}`}
                 >
                   <span className="text-[20px] leading-none" aria-hidden>{t.icon}</span>
                   {t.label}

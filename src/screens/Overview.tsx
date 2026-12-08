@@ -87,7 +87,7 @@ export default function Overview({ goRecord, goKline }: { goRecord: (date: strin
         <div className="flex gap-1.5 mt-4" aria-label="最近7天记录情况">
           {last7.map((d) => (
             <button key={d} onClick={() => goRecord(d)} className="flex-1">
-              <div className={`h-2 rounded-full ${byDate.get(d) && hasAnyData(byDate.get(d)!) ? 'bg-[#007aff]' : 'bg-black/10 dark:bg-white/15'}`} />
+              <div className={`h-2 rounded-full ${byDate.get(d) && hasAnyData(byDate.get(d)!) ? 'bg-[color:var(--accent)]' : 'bg-black/10 dark:bg-white/15'}`} />
               <div className="text-[10px] muted mt-1">{d.slice(5)}</div>
             </button>
           ))}

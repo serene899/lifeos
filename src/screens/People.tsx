@@ -56,7 +56,7 @@ function MentionText({ text, people }: { text: string; people: Person[] }) {
   return (
     <>
       {segs.map((s, i) => s.person
-        ? <span key={i} className="font-medium text-[#007aff]">{s.text}</span>
+        ? <span key={i} className="font-medium text-[color:var(--accent)]">{s.text}</span>
         : <span key={i}>{s.text}</span>)}
     </>
   );
@@ -150,7 +150,7 @@ export default function People({ goRecord }: { goRecord: (date: string) => void 
                   <p className="glabel">{r.label}</p>
                   <p className="gvalue flex items-baseline justify-between gap-3">
                     <span className="break-all">{r.value}</span>
-                    {r.hint && <span className="text-[#007aff] text-sm shrink-0">{r.hint}</span>}
+                    {r.hint && <span className="text-[color:var(--accent)] text-sm shrink-0">{r.hint}</span>}
                   </p>
                 </>
               );
@@ -169,7 +169,7 @@ export default function People({ goRecord }: { goRecord: (date: string) => void 
               return (
                 <div className="grow">
                   <p className="glabel">🎂 生日{lunar ? '（农历）' : ''}</p>
-                  <p className="gvalue">{annualLabel(selected.birthday, lunar)}<span className="muted text-sm">{annualSuffix(selected.birthday, lunar)}</span>{d !== null && <span className="text-[#007aff] font-medium"> · {d === 0 ? '就是今天！' : `还有 ${d} 天`}</span>}</p>
+                  <p className="gvalue">{annualLabel(selected.birthday, lunar)}<span className="muted text-sm">{annualSuffix(selected.birthday, lunar)}</span>{d !== null && <span className="text-[color:var(--accent)] font-medium"> · {d === 0 ? '就是今天！' : `还有 ${d} 天`}</span>}</p>
                 </div>
               );
             })()}
@@ -178,7 +178,7 @@ export default function People({ goRecord }: { goRecord: (date: string) => void 
               return (
                 <div key={i} className="grow">
                   <p className="glabel">✦ {a.label}{a.lunar ? '（农历）' : ''}</p>
-                  <p className="gvalue">{annualLabel(a.date, a.lunar)}<span className="muted text-sm">{annualSuffix(a.date, a.lunar)}</span>{d !== null && <span className="text-[#007aff] font-medium"> · {d === 0 ? '就是今天！' : `还有 ${d} 天`}</span>}</p>
+                  <p className="gvalue">{annualLabel(a.date, a.lunar)}<span className="muted text-sm">{annualSuffix(a.date, a.lunar)}</span>{d !== null && <span className="text-[color:var(--accent)] font-medium"> · {d === 0 ? '就是今天！' : `还有 ${d} 天`}</span>}</p>
                 </div>
               );
             })}
@@ -200,7 +200,7 @@ export default function People({ goRecord }: { goRecord: (date: string) => void 
         <button className="round-btn" onClick={() => setEditing('new')} data-testid="add-person" aria-label="添加一个人">＋</button>
       </header>
       <p className="muted text-sm leading-relaxed -mt-2">写上「他是我的谁」。写故事时打 @ 就能提到 TA，点开一个人就能看到所有和 TA 有关的日子。人只是标记，不打分、不进六维。</p>
-      {msg && <p className="text-sm text-[#007aff]">{msg}</p>}
+      {msg && <p className="text-sm text-[color:var(--accent)]">{msg}</p>}
 
       {sorted.length > 4 && (
         <input className="input" placeholder="搜名字或关系" value={query} onChange={(e) => setQuery(e.target.value)} data-testid="people-search" />
@@ -297,7 +297,7 @@ function PersonForm({ initial, onCancel, onSaved }: {
       <div className="sticky-head -mx-4 px-4 py-2 flex items-center justify-between">
         <button className="round-btn" onClick={onCancel} aria-label="取消">✕</button>
         <span className="font-semibold">{initial ? '编辑联系人' : '添加一个人'}</span>
-        <button className="round-btn !text-[#007aff] font-bold" onClick={onSave} data-testid="person-save" aria-label="保存">✓</button>
+        <button className="round-btn !text-[color:var(--accent)] font-bold" onClick={onSave} data-testid="person-save" aria-label="保存">✓</button>
       </div>
 
       <div className="flex flex-col items-center gap-2">
@@ -325,7 +325,7 @@ function PersonForm({ initial, onCancel, onSaved }: {
         {row('备注（可选）', note, setNote, '在哪认识的，随便写', 'person-note')}
       </section>
 
-      <button type="button" className="w-full text-left text-[15px] text-[#007aff] px-1" onClick={() => setMoreOpen(!moreOpen)} data-testid="person-more-toggle">
+      <button type="button" className="w-full text-left text-[15px] text-[color:var(--accent)] px-1" onClick={() => setMoreOpen(!moreOpen)} data-testid="person-more-toggle">
         {moreOpen ? '▾' : '▸'} 更多信息：联系方式、生日、纪念日（选填）
       </button>
 
@@ -335,11 +335,11 @@ function PersonForm({ initial, onCancel, onSaved }: {
         {entries.map((c, i) => (
           <div key={i} className="grow flex items-center gap-2.5">
             <button type="button" aria-label="删除这一项" className="w-6 h-6 rounded-full bg-[#ff3b30] text-white shrink-0 flex items-center justify-center text-[16px] leading-none pb-0.5" onClick={() => setEntries(sortContacts(entries.filter((_, j) => j !== i)))}>−</button>
-            <input className="input-plain !w-[84px] shrink-0 !text-[#007aff]" value={c.label} onChange={(e) => setEntries(entries.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} placeholder="名称" data-testid={`contact-label-${i}`} />
+            <input className="input-plain !w-[84px] shrink-0 !text-[color:var(--accent)]" value={c.label} onChange={(e) => setEntries(entries.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} placeholder="名称" data-testid={`contact-label-${i}`} />
             <input className="input-plain flex-1" value={c.value} onChange={(e) => setEntries(entries.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))} placeholder="账号 / 号码 / 地址" data-testid={`contact-value-${i}`} />
           </div>
         ))}
-        <button type="button" className="grow w-full text-left text-[#007aff] text-[15px]" onClick={() => setEntries(sortContacts([...entries, { label: '', value: '' }]))} data-testid="add-contact">＋ 添加一项（名称自己起）</button>
+        <button type="button" className="grow w-full text-left text-[color:var(--accent)] text-[15px]" onClick={() => setEntries(sortContacts([...entries, { label: '', value: '' }]))} data-testid="add-contact">＋ 添加一项（名称自己起）</button>
         <div className="grow flex flex-wrap gap-1.5 items-center">
           <span className="text-[13px] muted mr-0.5">常用：</span>
           {['手机', '微信', 'QQ', '邮箱', '抖音', 'Instagram', 'WhatsApp', 'X', '小红书'].map((l) => (
@@ -358,7 +358,7 @@ function PersonForm({ initial, onCancel, onSaved }: {
           <input type="date" className="input-plain" value={birthday} onChange={(e) => setBirthday(e.target.value)} data-testid="person-birthday" />
           <p className="text-xs muted mt-1 leading-relaxed">
             {birthdayLunar
-              ? <>按农历记：月、日照农历选（比如腊月十五，就选 12 月 15 日，年份填出生那年）。{birthday ? <>现在记的是 <span className="text-[#007aff]">农历{prettyLunarDay(Number(birthday.split('-')[1]), Number(birthday.split('-')[2]))}</span>，详情页会自动算出今年的阳历日期。</> : null}</>
+              ? <>按农历记：月、日照农历选（比如腊月十五，就选 12 月 15 日，年份填出生那年）。{birthday ? <>现在记的是 <span className="text-[color:var(--accent)]">农历{prettyLunarDay(Number(birthday.split('-')[1]), Number(birthday.split('-')[2]))}</span>，详情页会自动算出今年的阳历日期。</> : null}</>
               : '按阳历（公历）记。TA 要是过农历生日，切到「农历」就行。'}
           </p>
         </div>
@@ -379,7 +379,7 @@ function PersonForm({ initial, onCancel, onSaved }: {
             <button type="button" className="grow w-full text-left text-[#ff3b30] text-[15px]" onClick={() => setAnnivs(annivs.filter((_, j) => j !== i))}>删除这个纪念日</button>
           </div>
         ))}
-        <button type="button" className="grow w-full text-left text-[#007aff] text-[15px]" onClick={() => setAnnivs([...annivs, { label: '', date: '' }])} data-testid="add-anniversary">＋ 加一个纪念日</button>
+        <button type="button" className="grow w-full text-left text-[color:var(--accent)] text-[15px]" onClick={() => setAnnivs([...annivs, { label: '', date: '' }])} data-testid="add-anniversary">＋ 加一个纪念日</button>
       </section>
       <p className="text-xs muted px-2">生日和纪念日会显示「还有 X 天」（按月日每年循环）。这些都是别人的个人信息，只存这台手机，不会进给其他 App 的文件；但会进你自己导出的备份，导出时留意。</p>
       </>
