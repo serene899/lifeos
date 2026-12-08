@@ -64,15 +64,18 @@ test('v0.4.9 设置页顶部只剩返回胶囊、没有整条吸顶横幅', asyn
   await expect(page.getByTestId('record-today')).toBeVisible();
 });
 
-test('v0.4.14 朴素底栏：只有点按切换、无滑动块、横滑不切页', async ({ page }) => {
-  // 液态滑动块已删除
-  await expect(page.getByTestId('nav-pill')).toHaveCount(0);
-  // 点按切换照常工作
+test('v0.4.18 阅迹风底栏 + 滑动方向：液态指示块、点按切换、右滑人物、左滑首页', async ({ page }) => {
+  await expect(page.getByTestId('nav-pill')).toBeVisible();
+  await expect(page.getByTestId('tab-bar')).toBeVisible();
+
+  // 点按切换
   await page.getByTestId('tab-people').click();
   await expect(page.getByTestId('add-person')).toBeVisible();
+  await expect(page.getByTestId('people-list-head')).toBeVisible();
   await page.getByTestId('tab-home').click();
   await expect(page.getByTestId('record-today')).toBeVisible();
-  // 整页横向滑动不再切页（v0.4.9–v0.4.12 的手势已按所有者指令删除）
+
+  // 右滑 → 人物
   await page.evaluate(() => {
     const el = document.querySelector('[data-testid="app-root"]') as HTMLElement;
     const mk = (type: string, x: number, active: boolean) => {
@@ -87,9 +90,30 @@ test('v0.4.14 朴素底栏：只有点按切换、无滑动块、横滑不切页
         }),
       );
     };
-    mk('touchstart', 120, true);
-    mk('touchmove', 300, true);
-    mk('touchend', 300, false);
+    mk('touchstart', 80, true);
+    mk('touchmove', 200, true);
+    mk('touchend', 200, false);
+  });
+  await expect(page.getByTestId('add-person')).toBeVisible();
+
+  // 左滑 → 首页
+  await page.evaluate(() => {
+    const el = document.querySelector('[data-testid="app-root"]') as HTMLElement;
+    const mk = (type: string, x: number, active: boolean) => {
+      const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 });
+      el.dispatchEvent(
+        new TouchEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          touches: active ? [t] : [],
+          changedTouches: [t],
+          targetTouches: active ? [t] : [],
+        }),
+      );
+    };
+    mk('touchstart', 280, true);
+    mk('touchmove', 100, true);
+    mk('touchend', 100, false);
   });
   await expect(page.getByTestId('record-today')).toBeVisible();
 });
