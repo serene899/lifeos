@@ -35,6 +35,7 @@ test('v0.4.6 App 化手感：全局 CSS 行为与页面过渡', async ({ page })
 
   // 输入框内文字保持可选择（记录页的故事输入框）
   await page.getByTestId('record-today').click();
+  await page.getByTestId('story').waitFor();
   const inputSelect = await page.evaluate(() => {
     const el = document.querySelector('textarea, input');
     return el ? getComputedStyle(el).userSelect : null;
@@ -43,6 +44,7 @@ test('v0.4.6 App 化手感：全局 CSS 行为与页面过渡', async ({ page })
 
   // 页面切换带过渡层：回首页后 .screen-anim 存在且动画名为 screen-in
   await page.goto('./');
+  await page.locator('.screen-anim').waitFor();
   const anim = await page.evaluate(() => {
     const el = document.querySelector('.screen-anim');
     return el ? getComputedStyle(el).animationName : null;
@@ -64,8 +66,12 @@ test('v0.4.9 设置页顶部只剩返回胶囊、没有整条吸顶横幅', asyn
   await expect(page.getByTestId('record-today')).toBeVisible();
 });
 
-test('v0.4.18 阅迹风底栏 + 滑动方向：液态指示块、点按切换、右滑人物、左滑首页', async ({ page }) => {
-  await expect(page.getByTestId('nav-pill')).toBeVisible();
+test('底栏占位，只有点按切页，左右滑动不切页', async ({ page }) => {
+  await expect(page.getByTestId('nav-pill')).toHaveCount(0);
+  const bar = await page.getByTestId('tab-bar').boundingBox();
+  const main = await page.locator('main').boundingBox();
+  expect(main!.y + main!.height).toBeLessThanOrEqual(bar!.y + 1);
+  expect(bar!.y + bar!.height).toBeCloseTo(page.viewportSize()!.height, 0);
   await expect(page.getByTestId('tab-bar')).toBeVisible();
 
   // 点按切换
@@ -75,7 +81,7 @@ test('v0.4.18 阅迹风底栏 + 滑动方向：液态指示块、点按切换、
   await page.getByTestId('tab-home').click();
   await expect(page.getByTestId('record-today')).toBeVisible();
 
-  // 右滑 → 人物
+  // 右滑留在首页
   await page.evaluate(() => {
     const el = document.querySelector('[data-testid="app-root"]') as HTMLElement;
     const mk = (type: string, x: number, active: boolean) => {
@@ -94,9 +100,10 @@ test('v0.4.18 阅迹风底栏 + 滑动方向：液态指示块、点按切换、
     mk('touchmove', 200, true);
     mk('touchend', 200, false);
   });
-  await expect(page.getByTestId('add-person')).toBeVisible();
+  await expect(page.getByTestId('record-today')).toBeVisible();
+  await page.getByTestId('tab-people').click();
 
-  // 左滑 → 首页
+  // 左滑留在人物
   await page.evaluate(() => {
     const el = document.querySelector('[data-testid="app-root"]') as HTMLElement;
     const mk = (type: string, x: number, active: boolean) => {
@@ -115,5 +122,5 @@ test('v0.4.18 阅迹风底栏 + 滑动方向：液态指示块、点按切换、
     mk('touchmove', 100, true);
     mk('touchend', 100, false);
   });
-  await expect(page.getByTestId('record-today')).toBeVisible();
+  await expect(page.getByTestId('add-person')).toBeVisible();
 });

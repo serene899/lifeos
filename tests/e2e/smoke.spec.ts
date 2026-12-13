@@ -182,9 +182,9 @@ test('通讯录 + 故事 @ 提及：加人 → 写故事选人 → 人物页看�
   await page.getByTestId('record-today').click();
   const story = page.getByTestId('story');
   await story.click();
-  // 输入框字号必须是 16px：小于 16px 时 iOS Safari 聚焦会自动放大页面且不还原（v0.4.1 修复）
+  // 输入框按正文字号 17px：小于 16px 时 iOS Safari 聚焦会自动放大页面且不还原（v0.4.1 修复）
   const fs = await story.evaluate((el) => getComputedStyle(el).fontSize);
-  expect(fs).toBe('16px');
+  expect(fs).toBe('17px');
   // 紧贴汉字打 @（不加空格）也要弹出选人条（v0.4.1 修复：旧规则要求 @ 前是空格/标点）
   await story.pressSequentially('下午跟@张');
   await expect(page.getByTestId('mention-list')).toBeVisible();

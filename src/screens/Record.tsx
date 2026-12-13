@@ -9,8 +9,8 @@ import { validateDimState } from '../lib/kline';
 
 function LevelPicker({ label, value, onChange, testid }: { label: string; value?: Level; onChange: (v?: Level) => void; testid: string }) {
   return (
-    <div className="flex items-center justify-between py-1">
-      <span className="text-sm w-24 shrink-0">{label}</span>
+    <div className="rating flex items-center justify-between py-1">
+      <span className="text-sm shrink-0">{label}</span>
       <div className="flex gap-1.5" role="radiogroup" aria-label={label} data-testid={testid}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button

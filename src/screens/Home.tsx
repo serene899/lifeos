@@ -51,7 +51,7 @@ export default function Home({ goRecord, openSettings }: { goRecord: (date: stri
   const hasAnyBar = bars.some((b) => b.kind !== 'empty');
   const totallyEmpty = (days ?? []).length === 0 && (autoDays ?? []).length === 0;
 
-  const W = 340, H = 208, PADL = 22, PADB = 18, PADT = 8;
+  const W = 340, H = hasAnyBar ? 208 : 136, PADL = 22, PADB = 24, PADT = 12;
   const plotW = W - PADL - 6, plotH = H - PADT - PADB;
   const y = (v: number) => PADT + plotH - ((v - 0.5) / 5) * plotH;
   const slot = plotW / Math.max(bars.length, 1);
@@ -121,7 +121,7 @@ export default function Home({ goRecord, openSettings }: { goRecord: (date: stri
           {[1, 2, 3, 4, 5].map((v) => (
             <g key={v}>
               <line x1={PADL} x2={W - 6} y1={y(v)} y2={y(v)} stroke="currentColor" opacity={0.07} />
-              <text x={4} y={y(v) + 3} fontSize={9} fill="currentColor" opacity={0.45}>{v}</text>
+              <text x={4} y={y(v) + 3} fontSize={15} fill="var(--secondary)">{v}</text>
             </g>
           ))}
           {bars.map((b, i) => {
@@ -149,9 +149,10 @@ export default function Home({ goRecord, openSettings }: { goRecord: (date: stri
             return <circle key={i} data-testid="point" onClick={pick} style={pick ? { cursor: 'pointer' } : undefined} cx={cx(i)} cy={y(v)} r={3.2} fill="none" stroke="var(--accent)" strokeWidth={1.8} />;
           })}
           {bars.map((b, i) => {
-            if (i % Math.ceil(bars.length / 6) !== 0 && i !== bars.length - 1) return null;
+            const stride = Math.ceil(bars.length / 4);
+            if (i !== bars.length - 1 && (i % stride || i + stride > bars.length)) return null;
             const label = isPeriodBar(b) ? b.start.slice(5) : b.date.slice(5);
-            return <text key={`t${i}`} x={cx(i)} y={H - 4} fontSize={8.5} textAnchor="middle" fill="currentColor" opacity={0.45}>{label}</text>;
+            return <text key={`t${i}`} x={Math.min(W - 24, cx(i))} y={H - 4} fontSize={15} textAnchor="middle" fill="var(--secondary)">{label}</text>;
           })}
         </svg>
         {!hasAnyBar && (
@@ -266,7 +267,7 @@ export default function Home({ goRecord, openSettings }: { goRecord: (date: stri
           // 完全没记录的日子用安静的瘦行（无卡片底），列表不被空卡片淹没；有内容的仍是卡片
           const quiet = !day && b.kind === 'empty' && evs.length === 0 && !isSel;
           return (
-            <button key={b.date} className={quiet ? `w-full text-left text-sm px-2 py-1.5 ${summary ? 'opacity-80' : 'opacity-55'}` : 'card !py-3 text-sm w-full text-left'} style={isSel ? { borderColor: 'var(--accent)' } : undefined} onClick={() => setSelected(isSel ? null : b.date)} data-testid="day-row" data-date={b.date}>
+            <button key={b.date} className={quiet ? `w-full text-left text-sm px-2 py-1.5` : 'card !py-3 text-sm w-full text-left'} style={isSel ? { borderColor: 'var(--accent)' } : undefined} onClick={() => setSelected(isSel ? null : b.date)} data-testid="day-row" data-date={b.date}>
               <div className="flex justify-between gap-3">
                 <span className={`${quiet ? '' : 'font-medium'} shrink-0`}>{b.date.slice(5)}</span>
                 <span className="muted text-right">
